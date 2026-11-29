@@ -56,6 +56,12 @@ one owner can reduce conflicts and PR overhead. Preserve each issue's scope and
 acceptance criteria. Exclude independent work, incompatible release/review needs,
 uncertain large investigations and dependencies that cannot land together.
 The implementation owner decides feasibility and ordering; the steward records it.
+Before proposing, check each candidate against current code and every comment.
+Overlap only in a registry, router or other high-churn wiring file is not a shared
+surface; co-change history can pull in an independent contract change; and an
+aged candidate may be partly fixed, duplicated by a sibling, or held by a comment.
+Eject such items rather than bundling around them. For finding candidates across
+a large backlog, see [finding bundles](references/finding-bundles.md).
 
 Record included issue URLs, exclusions, owner, dependency order, shared validation,
 and a per-issue acceptance-to-PR mapping. Keep an external blocker visible rather
