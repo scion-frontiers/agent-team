@@ -267,7 +267,9 @@ A whole-branch review may supplement, not replace, that scope.
 
 Start with a full blind independent review. Give the reviewer the exact base and
 head revisions, requirements, relevant project guidance and actual verification
-evidence, kept as factual outputs apart from any record of earlier findings. Do not
+evidence (output the reviewer can read, such as a shared-volume log or the pasted
+result, with the revision it ran on), kept as factual outputs apart from any record
+of earlier findings. Do not
 supply previous findings, verdicts, author rebuttals or the owner's disposition
 history before the reviewer records its assessment, and do not leave earlier review
 records where the reviewer reads or writes its own, including review-item labels in
@@ -390,7 +392,8 @@ briefs:
 - **Mark where each review requirement comes from.** When a brief adds a reviewer or
   gate, say whether this process requires it, a human asked for it, or it is
   a suggestion from a plan, and cite the source. Do not restate a plan's staffing
-  suggestion as a delivery requirement.
+  suggestion as a delivery requirement. In a review brief, also say which of the
+  author's reported gate results the reviewer may cite and which it must re-run.
 
 You can draft the next agent's brief while waiting for the decision that gates it, so
 dispatch follows the decision directly.

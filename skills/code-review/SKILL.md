@@ -207,7 +207,9 @@ so the author's test targets that scenario rather than the suggested code shape.
 1. **Understand the intent.** What is the change trying to accomplish? Read the spec, brief,
    or issue before the code. Where a brief restates its sources (requirements, mock copy or
    scene names, field lists, test names), check the restatement against the source it cites.
-   The source wins; report a mismatch rather than reviewing against the paraphrase. Treat
+   The source wins; report a mismatch rather than reviewing against the paraphrase. A design
+   document's labels and examples are claims about the code too; check the ones the change
+   or its docs repeat against the code's rule. Treat
    the PR description as claims too: behavior it says the change delivers must be reachable
    through the real entry point in each gate or flag state it can run under, not only through
    a test that bypasses a gate, and a change
@@ -248,7 +250,8 @@ clean. Consult `CLAUDE.md` for project-specific patterns that must be followed. 
 diff adds or changes executable commands, shell recipes, or workflow steps in documentation,
 skills, or CI configuration — or when a `Suggested Fix` proposes non-trivial command syntax —
 verify them within your authority and environment, since unit tests rarely cover them: exercise
-safe local recipes against disposable fixtures and inspect the resulting state, use isolated
+safe local recipes against disposable fixtures that match the environment a reader will run them
+in (for example a shallow clone or a different `HEAD`), and inspect the resulting state, use isolated
 mocks or static/tool-contract checks (`--help`, dry-run or parse modes, flag and schema
 contracts) for destructive or live-service commands such as recovery procedures rather than
 touching live systems, and disclose limits below when safe execution is unavailable.
