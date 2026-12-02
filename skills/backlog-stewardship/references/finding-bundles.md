@@ -27,7 +27,10 @@ Combine cheap recall signals, then vet a small candidate set against code.
    - text similarity of title and body, by whatever means the project provides.
      Use it to recover pairs without paths, never as evidence of a shared surface.
 3. **Triage (cheap).** Sort each pair into: same change surface, duplicate or
-   subset, phased or blocked, or unrelated. Keep same-surface pairs. Send
+   subset, phased or blocked, or unrelated. Where the project enables
+   `scion system-one evaluate`, it can make this first sort; if it is
+   unavailable or refuses, sort by hand. Treat its verdict as triage, never as
+   evidence of a shared surface. Keep same-surface pairs. Send
    duplicates to dedupe handling, not to a bundle. Form clusters of two to a few
    issues and split larger components. Do not mix review or release tiers.
 4. **Vet against code (required).** For each surviving cluster, read the code at a
