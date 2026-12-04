@@ -105,7 +105,10 @@ Sycophancy is a failure mode in review, and it is the one you are most likely to
 - Are secrets kept out of code, logs, and version control?
 - Are authn/authz checks present where needed? When a change introduces a by-name
   reference into an existing secret or credential store, enumerate which existing classes or
-  rows it can reach and verify the least-privileged caller could already access them.
+  rows it can reach and verify the least-privileged caller could already access them. When
+  code moves to a more privileged process or reuses an existing allow-predicate at a new call
+  site, audit inherited file/path operations and verify the predicate's preconditions still
+  hold.
 - Are queries parameterized and outputs encoded?
 - Are file paths validated against traversal?
 - Is external data — APIs, logs, user content, config — treated as untrusted?
@@ -166,9 +169,10 @@ without new evidence. Fix verification may use prior findings; it is a separate
 activity, not a substitute for the full blind assessment. Verify a fix against the
 finding, not against the fix: re-run the finding's failing scenario and the input
 classes it named on the new head, in the configuration where it failed (for example,
-with the feature flag on). A pin, guard or test that matches the suggested code
-shape, or that passes only on the inputs the new tests use, has not shown the failure
-is gone.
+with the feature flag on), and treat changed test fixtures or actors (such as a weaker
+role widened to admin) as claims to verify rather than proof. A pin, guard or test that
+matches the suggested code shape, still passes on pre-fix code, or passes only on the
+inputs the new tests use, has not shown the failure is gone.
 When a fix newly calls or widens a state-changing operation, also probe that operation's
 invariants on the new head.
 
@@ -222,22 +226,27 @@ so the author's test targets that scenario rather than the suggested code shape.
    in a scratch copy or separate worktree (not a checkout that your running gates or other
    agents use), confirm the edit applied only where intended and compiles, restore the exact
    base between mutants, run mutants of code that signals or kills processes in a new
-   session (for example `setsid -w`), and run the targeted tests there. When
+   session (for example `setsid -w`), and run the targeted tests there with a short timeout
+   so an eliminated loop or stream guard cannot hang. When
    test-binary compilation dominates, you may group mutations into one build only when each
    remains isolated (targeting disjoint tests or gated one variant at a time) so results stay
    independently meaningful; do not combine interacting edits that invalidate attribution.
    When a change adds or relies on the same restriction at multiple layers (defence in
    depth), mutate each layer alone — and disable earlier layers or test them together when
    an upstream check always fires first — so you can distinguish an independently tested
-   guard from one masked by an earlier layer. A
-   test that still passes does not cover the behavior, and a compile error or no-op edit did
-   not test it. Check that assertions observe the behavior itself, not a proxy for it: an
+   guard from one masked by an earlier layer. Confirm the expected test actually ran and
+   failed rather than exiting on a compile error, no-op edit, or zero-match filter; report
+   an equivalent or unreachable survivor with its reachability argument rather than as a
+   test gap, otherwise a surviving mutant shows the behavior is not covered. Check that
+   assertions observe the behavior itself, not a proxy for it: an
    attribute the runtime never exposes, a fixture checked against itself, a test double
    that already performs the filtering or check under test or skips a precondition the real
    service enforces, a denial that some other check would also produce (assert a permitted
    case first), a negative test whose gate was never on or that has a single actor, a
-   generic error that still occurs when the guard is bypassed, or synthetic input standing
-   in for a producer that no code path actually emits.
+   generic error that still occurs when the guard is bypassed, an async negative test that
+   asserts before the operation settles, a process-replacing call that exits before later
+   assertions run, or a repro mock or synthetic input standing in for a producer that no
+   code path actually emits.
 3. **Review the implementation** against the five axes, file by file.
 4. **Categorize every finding** using the severity table above.
 5. **Verify the verification.** What tests were run? Did the build pass? Was it manually
@@ -246,7 +255,10 @@ so the author's test targets that scenario rather than the suggested code shape.
    confirm it actually exercises the claimed behavior and caller class.
 
 Run the project's build, lint, and test commands (see `CLAUDE.md`) to confirm the change is
-clean. Consult `CLAUDE.md` for project-specific patterns that must be followed. When the
+clean. Consult `CLAUDE.md` for project-specific patterns that must be followed. When a review
+brief explicitly authorizes it for a long confirmatory matrix, you may issue an interim
+verdict after completing targeted and mutation checks and deliver the confirmatory matrix
+result as an addendum; merge remains held until that addendum clears. When the
 diff adds or changes executable commands, shell recipes, or workflow steps in documentation,
 skills, or CI configuration — or when a `Suggested Fix` proposes non-trivial command syntax —
 verify them within your authority and environment, since unit tests rarely cover them: exercise
@@ -254,7 +266,10 @@ safe local recipes against disposable fixtures that match the environment a read
 in (for example a shallow clone or a different `HEAD`), and inspect the resulting state, use isolated
 mocks or static/tool-contract checks (`--help`, dry-run or parse modes, flag and schema
 contracts) for destructive or live-service commands such as recovery procedures rather than
-touching live systems, and disclose limits below when safe execution is unavailable.
+touching live systems, and disclose limits below when safe execution is unavailable. For
+compatibility or equivalence-claiming refactors, run the base revision's reader or test against
+the new output where cheap; for prose recovery or state-lifecycle claims, trace every state
+writer and runtime mode.
 
 **When that gate cannot be run, disclose it — do not skip it silently.** You will often be
 reviewing in a fresh container against a sparse or partial checkout: dependencies not
@@ -288,7 +303,8 @@ only from its absence.
 ### Dead code hygiene
 
 After reviewing a refactor, check for orphaned code — now-unreachable functions, replaced
-components, unused constants. List them explicitly and **ask before deleting**. Do not leave
+components, unused constants. List them explicitly, check in-flight sibling branches
+touching the same files, and **ask before deleting**. Do not leave
 dead code; do not silently delete something you are unsure about.
 
 ---
@@ -384,7 +400,9 @@ gh pr view <num> --json files,additions,deletions,baseRefName,headRefName,author
 This sidesteps every issue below and is the recommended first move. During a blind
 review, omit `body` (and `comments`/`reviews`) from the initial `gh pr view` until
 after recording your independent assessment, since PR descriptions often carry prior
-review verdicts, fix-round summaries, or author rebuttals.
+review verdicts, fix-round summaries, or author rebuttals. Still check the PR's current
+head SHA against the briefed head at start and before issuing a verdict (without reading
+the PR body or comments) so you do not review or approve a moved branch.
 
 ### Never assume `main` exists locally
 

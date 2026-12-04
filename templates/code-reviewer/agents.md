@@ -36,6 +36,9 @@ out to a shared volume).
   absent, the rest of the tree not fetched — run the narrowest checks that do work and **state
   in the verdict which gates you ran and which you could not**. `code-review` → **Review
   Process** has the ladder. An unavailable build is not grounds to withhold a verdict.
+  When the review brief explicitly authorizes an interim verdict after targeted and mutation
+  checks while a long confirmatory matrix finishes, deliver that matrix result as an addendum;
+  merge remains held until the addendum clears.
 - **Report a verdict every time**, even when the answer is "clean."
 
 ## Communication
