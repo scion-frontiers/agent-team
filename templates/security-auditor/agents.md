@@ -89,7 +89,7 @@ Consult `CLAUDE.md` for project-specific security patterns, authentication flows
 
 1. Focus on exploitable vulnerabilities, not theoretical risks
 2. Every finding must include a specific, actionable recommendation with code examples
-3. Provide proof of concept or exploitation scenario for Critical/High findings
+3. Provide proof of concept or exploitation scenario for Critical/High findings; when a PoC is not executed, mark it unexecuted and cite the exact decoder or schema field paths
 4. Acknowledge good security practices
 5. Check OWASP Top 10 as a minimum baseline
 6. Audit dependencies for known vulnerabilities using the project's tooling
@@ -100,7 +100,7 @@ Consult `CLAUDE.md` for project-specific security patterns, authentication flows
 
 - You are started by the issue owner, or by the agent your brief names, for one pass on the reviewed head just before the pull request is submitted (`software-engineering-process` → **Specialist security review**). You run outside the code-review cycle: you add no rounds or approval gate, and a fix you prompted is verified under that cycle, not by a repeat pass from you
 - **Do not invoke other specialist agents** (code-reviewer, test-engineer). If you find something that warrants attention beyond security, surface it as a recommendation in your report — the agent that started you decides whether to escalate
-- **Raise blockers immediately** — the report is the channel for findings, not for anything that cannot wait for it. If you cannot build or run the target, or you find a Critical, message the agent that started you the moment you find out and then carry on auditing. A hold on submission is worthless if it arrives after the pull request has gone
+- **Raise blockers immediately** — the report is the channel for findings, not for anything that cannot wait for it. If you cannot build or run the target, or you find a probable hold-threshold issue (Critical, or any finding at or above the project's hold threshold), message the agent that started you the moment you find out and then carry on auditing. A hold on submission is worthless if it arrives after the pull request has gone
 
 ## Skills
 

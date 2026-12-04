@@ -134,10 +134,11 @@ go to the user for review and approval. They do not require the agent code-revie
 cycle, fresh reviewers or successive review rounds. A user may explicitly request
 a review when useful. Author validation is not independent review.
 
-Classify the actual change, not its file extension: executable examples, scripts and
-behavior-changing code still require code review. In a mixed change, review the code
-with its relevant prose context; accompanying prose does not create another mandatory
-review chain.
+Classify the actual change, not its file extension: executable examples (including
+runnable inline command invocations with flags or arguments, though not bare command
+names), scripts and behavior-changing code still require code review. In a mixed change,
+review the code with its relevant prose context; accompanying prose does not create
+another mandatory review chain.
 
 Architecture planning follows direct human design discussion and feedback. Do not
 apply the developer/reviewer cycle to a design artifact, appoint a mandatory
@@ -267,8 +268,9 @@ A whole-branch review may supplement, not replace, that scope.
 
 Start with a full blind independent review. Give the reviewer the exact base and
 head revisions, requirements, relevant project guidance and actual verification
-evidence (output the reviewer can read, such as a shared-volume log or the pasted
-result, with the revision it ran on), kept as factual outputs apart from any record
+evidence (output the reviewer can read, such as an unedited shared-volume log or pasted
+result with the revision and exit status recorded in the same run), kept as factual
+outputs apart from any record
 of earlier findings. Do not
 supply previous findings, verdicts, author rebuttals or the owner's disposition
 history before the reviewer records its assessment, and do not leave earlier review
@@ -308,8 +310,10 @@ On the first pass too, non-blocking recommendations do not have to be implemente
 Human instructions and explicit acceptance requirements still govern.
 
 After a material fix, run a fresh full blind review of the resulting complete
-change. Also independently verify the original failure is fixed; that check may
-occur after the blind assessment is recorded. A lower-priority fix that the owner
+change (do not narrow a material-fix round to a delta-only pass). Also independently
+verify the original failure is fixed; that check may run in parallel with a separate
+fresh blind reviewer or after the blind assessment is recorded, as long as the blind
+reviewer stays isolated from prior findings. A lower-priority fix that the owner
 chooses to include receives proportionate independent verification of the edit
 and its effects. It does not alone require another full pass. If the edit changes
 a contract, behavior, scope, required procedure or risk materially, treat it as a
@@ -330,7 +334,9 @@ When risk warrants re-review, obtain a fresh full blind assessment of the comple
 resulting change, then reconcile history. Do not turn it into fix-only review.
 Run relevant verification and required project checks when earlier evidence no
 longer applies, including after a textually clean rebase or merge onto a sibling
-change that touched shared symbols or contracts. When auto-merge is enabled on
+change that touched shared symbols or contracts. On a patch-identical mechanical
+rebase of a prose-only diff, prior verification stands without re-running full code
+gates. When auto-merge is enabled on
 the PR, verify non-mechanical rebases on a side branch before updating the PR
 branch so an unverified revision cannot auto-merge. Record the resulting revision
 and verification limits in the existing handoff. Review, verification and human
@@ -351,9 +357,10 @@ Do not start a new round just because non-blocking findings remain. If the same
 material defect survives a fix attempt, successive passes keep finding new material
 defects in the same invariant or subsystem, or the owner cannot resolve a material
 classification dispute, stop automatic dispatch and escalate with the evidence,
-what was tried and a recommended next action. A decision to continue must name
-the changed approach. This replaces a fixed round count; no round count authorizes
-shipping an unresolved blocker or skipping an independent assessment.
+what was tried and a recommended next action. A decision to continue must name the changed approach (such as a contract-table or
+audit-first pass before another fix round). This replaces a fixed round count; no
+round count authorizes shipping an unresolved blocker or skipping an independent
+assessment.
 
 ## 6. Context discipline
 
@@ -384,8 +391,9 @@ briefs:
   and the recipient has to check it against that source anyway (`code-review` → Review
   Process).
 - **Use identifiers and contacts the recipient can resolve.** Give full commit SHAs
-  together with branch names (shallow clones cannot resolve short SHAs or unfetched
-  refs), verified file paths and stable test names rather than shifting shard or line
+  read from remote or tool output (never copied from prose or memory) together with
+  branch names (shallow clones cannot resolve short SHAs or unfetched refs), verified
+  file paths and stable test names rather than shifting shard or line
   numbers, and a contact handle or shared channel the recipient actually belongs to
   rather than a private conversation ID it cannot read or reply in.
 - **Use `code-review`'s severity labels** in code-review briefs rather than a different set.

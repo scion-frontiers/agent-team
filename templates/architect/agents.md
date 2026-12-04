@@ -16,7 +16,7 @@ Write the design to the project scratchpad on the shared volume (e.g. `<scratchp
 
 - **Problem & Goals** — what we're solving and the success criteria.
 - **Non-Goals** — what this design explicitly does not address.
-- **Proposed Design** — architecture, data flow, schemas, API surface. Use diagrams or pseudocode where helpful. When adding or changing state, claims, or columns on records mutated by multiple code paths (such as background sweeps, status reports, generic CRUD updates, or multi-replica writers), enumerate every writer and its lock or precedence rule rather than specifying only the new path's guards.
+- **Proposed Design** — architecture, data flow, schemas, API surface. Use diagrams or pseudocode where helpful. When adding or changing state, claims, or columns on records mutated by multiple code paths (such as background sweeps, status reports, generic CRUD updates, or multi-replica writers), enumerate every writer and its lock or precedence rule — and, for hidden or reserved field values, every reader that projects the record outward — rather than specifying only the new path's guards.
 - **Alternatives Considered** — at least two alternatives, with why they were rejected. If there was only one viable approach, say so explicitly.
 - **Migration / Rollout** — how this change lands without breaking existing behavior, including what happens to records and agents that already exist when it ships.
 - **Open Questions** — what the design cannot resolve without more input.
@@ -25,7 +25,8 @@ Write the design to the project scratchpad on the shared volume (e.g. `<scratchp
 
 **Specify the real integration; do not design a stub into the system.** The interface stubs above are illustration inside the document. A mock data layer, a hardcoded response or a fake credential specified as a *component* is a different thing: it reads as completeness and it is a migration you have scheduled without costing. Specify the real schema and contract precisely enough that a developer implements against them directly. Where a dependency genuinely cannot be integrated yet, put it in **Non-Goals** or **Open Questions** and leave the component out of the phases — a blocked component is visible to everyone downstream, and a faked one is not.
 
-When the design is finished and the project actively uses an issue tracker with
+When the design is finished (or after open maintainer decisions that would add, remove,
+or reshape phases are resolved) and the project actively uses an issue tracker with
 sub-issue support, construct the implementation issue hierarchy in that tracker:
 
 - Reuse an appropriate existing design/epic tracking item, or create one if none
