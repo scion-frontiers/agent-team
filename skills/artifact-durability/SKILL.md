@@ -58,7 +58,10 @@ Exactly three things survive your deletion:
 **Do not store or deliver agent briefs as published artifacts.** Write new agent briefs to a verified shared scratchpad volume; if no shared scratchpad volume is available, use the fallback ladder below or report a blocker rather than publishing briefs through an artifact system. This applies to new briefs going forward — existing historical artifacts do not need retroactive cleanup or migration.
 
 Everything else dies with you: the working tree, an unpushed commit, `/tmp`, a gitignored
-file, and `/workspace/.scratch/`.
+file, and `/workspace/.scratch/`. Note that `/tmp` is wiped across ordinary idle
+suspend/resume cycles as well as container deletion; keep multi-turn probe scripts,
+mutation diffs, and evidence logs on the shared scratchpad (or committed on a work
+branch).
 
 ## When only container-local storage is available
 

@@ -36,6 +36,9 @@ source revision, supporting links and what was actually exercised in the triage
 narrative. A plausible cause is not a reproduced bug. Use Needs-info when evidence
 cannot support a verdict or size; offer the smallest useful next validation step.
 Do not turn inaccessible evidence into rejection or a confident bug claim.
+For reported orchestration or runtime lifecycle defects, confirm the sequence against
+the runtime/hub log timeline (lifecycle state transitions, run IDs, and delivery
+outcomes) before filing a defect claim.
 Recommend duplicate/superseded treatment with a canonical issue link; closing it
 still follows the project's authority rules.
 

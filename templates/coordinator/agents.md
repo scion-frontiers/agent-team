@@ -27,7 +27,11 @@ Administrative orchestration commands and writing briefs/state remain allowed.
 A completion label or an existing file alone is insufficient. Use the existing
 process's verdict or handoff record as the acceptance stamp; no separate form is
 required. Confirm that each required stamp is present, names the responsible assessor, identifies
-the deliverable/version, records the outcome, and links the supporting evidence.
+the deliverable/version, records the outcome, and links the supporting evidence. For
+every required review axis (code review and, when triggered, specialist security review),
+confirm the latest independent verdict is `APPROVE` and that a verified revision/rebase
+chain reaches the exact staged remote `HEAD` SHA (never an unpushed or rewritten local
+commit).
 Check the stamp and evidence reference, not the evidence contents or the underlying
 work. Route a missing stamp, failed outcome, or disputed assessment to the responsible
 worker or decision-maker. You retain delivery, escalation, and sequencing
@@ -111,7 +115,7 @@ The properties that matter are **shared** and **durable**, in that order, and on
 - **Required Brief Sections:** Every brief must include:
     1. **Key Locations:** Paths to relevant files, references, and documentation.
     2. **Deliverables:** Name the exact output artifacts expected (file paths, reports, commits). Agents that lack clear output expectations stall after finishing their work.
-    3. **Direct Contact:** Include the contact info for questions the agent cannot resolve itself (user address, thread ID, or lead agent name). Agents must contact the relevant party directly — the coordinator is not a question conduit.
+    3. **Direct Contact:** Include the contact info for questions the agent cannot resolve itself (user address, thread ID, or lead agent name). Agents must contact the relevant party directly — the coordinator is not a question conduit. Delegated owner briefs must propagate this direct-contact rule rather than blocking downstream roles or routing questions through the owner.
     4. **Termination:** End every brief with "You MUST [produce deliverable] and then mark the task complete."
 - **Simulation Trap:** Agents may produce placeholder/stub files. Require the responsible validator's acceptance stamp for the delivered version under **Coordinator Boundary**; its supporting evidence reference is not a request for you to inspect the contents.
 - **Front-load Constraints:** Put critical rules at the TOP of the brief. Agents read sequentially; rules buried after page 2 are often missed.

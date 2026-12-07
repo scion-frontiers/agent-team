@@ -269,13 +269,16 @@ A whole-branch review may supplement, not replace, that scope.
 Start with a full blind independent review. Give the reviewer the exact base and
 head revisions, requirements, relevant project guidance and actual verification
 evidence (output the reviewer can read, such as an unedited shared-volume log or pasted
-result with the revision and exit status recorded in the same run), kept as factual
-outputs apart from any record
-of earlier findings. Do not
+result with the revision and exit status recorded in the same run), kept strictly to
+commands, pushed `HEAD` SHA, and raw outputs apart from any fix-round narrative or
+record of earlier findings so it can be handed to blind reviewers unredacted. Do not
 supply previous findings, verdicts, author rebuttals or the owner's disposition
-history before the reviewer records its assessment, and do not leave earlier review
+history before the reviewer records its assessment, do not link forbidden prior review
+or disposition paths inside a blind-review brief (omit them or explicitly carve out
+allowed post-verdict paths), and do not leave earlier review
 records where the reviewer reads or writes its own, including review-item labels in
-code comments or commit messages. Blind does
+code comments or commit messages. Freeze PR branches during active blind reviews, or
+notify the reviewer immediately on push. Blind does
 not mean deprived of requirements or code context. If prior review content is
 unavoidably visible, disclose that limit rather than claiming a blind pass.
 
@@ -312,8 +315,12 @@ Human instructions and explicit acceptance requirements still govern.
 After a material fix, run a fresh full blind review of the resulting complete
 change (do not narrow a material-fix round to a delta-only pass). Also independently
 verify the original failure is fixed; that check may run in parallel with a separate
-fresh blind reviewer or after the blind assessment is recorded, as long as the blind
-reviewer stays isolated from prior findings. A lower-priority fix that the owner
+fresh blind reviewer, after the blind assessment is recorded, or as a two-step pass by
+a single fresh reviewer (Step A: write and record the full blind verdict first; Step B:
+only after Step A is written, read the named prior finding to verify the fix), as long
+as the blind assessment stays isolated from prior findings. When code review and
+specialist security review run in parallel, batch their accepted findings into one
+developer fix round rather than sequential fix rounds. A lower-priority fix that the owner
 chooses to include receives proportionate independent verification of the edit
 and its effects. It does not alone require another full pass. If the edit changes
 a contract, behavior, scope, required procedure or risk materially, treat it as a
@@ -334,11 +341,17 @@ When risk warrants re-review, obtain a fresh full blind assessment of the comple
 resulting change, then reconcile history. Do not turn it into fix-only review.
 Run relevant verification and required project checks when earlier evidence no
 longer applies, including after a textually clean rebase or merge onto a sibling
-change that touched shared symbols or contracts. On a patch-identical mechanical
+change that touched shared symbols or contracts. An all-`=` `git range-diff` (or
+normalized net-diff parity excluding generated files) plus a clean `git merge-tree`
+against the current base is the concrete mechanical-preservation receipt; on a
+mechanical rebase, map prior verification by provenance (citing completed revisions)
+and re-run only affected checks plus a clean build of the new head rather than blindly
+re-running unrelated suites. On a patch-identical mechanical
 rebase of a prose-only diff, prior verification stands without re-running full code
 gates. When auto-merge is enabled on
 the PR, verify non-mechanical rebases on a side branch before updating the PR
-branch so an unverified revision cannot auto-merge. Record the resulting revision
+branch so an unverified revision cannot auto-merge, and re-check PR state (still open)
+before post-push confirmation sweeps. Record the resulting revision
 and verification limits in the existing handoff. Review, verification and human
 merge authority remain distinct.
 
@@ -357,8 +370,13 @@ Do not start a new round just because non-blocking findings remain. If the same
 material defect survives a fix attempt, successive passes keep finding new material
 defects in the same invariant or subsystem, or the owner cannot resolve a material
 classification dispute, stop automatic dispatch and escalate with the evidence,
-what was tried and a recommended next action. A decision to continue must name the changed approach (such as a contract-table or
-audit-first pass before another fix round). This replaces a fixed round count; no
+what was tried and a recommended next action. When an engineering manager operates
+under a dedicated issue owner, the EM escalates to that owner rather than
+self-authorizing continuation. Any decision to continue names the invariant, the
+changed approach (such as a structural choke point or closed-set guard, a
+contract-table/audit-first pass, a read-only architecture note, or narrowing scope to
+the reviewed-stable part), and an explicit written stop trigger in the review record.
+This replaces a fixed round count; no
 round count authorizes shipping an unresolved blocker or skipping an independent
 assessment.
 
@@ -397,11 +415,24 @@ briefs:
   numbers, and a contact handle or shared channel the recipient actually belongs to
   rather than a private conversation ID it cannot read or reply in.
 - **Use `code-review`'s severity labels** in code-review briefs rather than a different set.
+- **Do not block direct human contact for question-holding roles.** Name the user or
+  shared conversation in the brief so the agent holding a product or design question
+  (for example, an architect) asks the human directly and owns the question through its
+  answer; the owner retains coordination and formal scope/delivery approvals.
 - **Mark where each review requirement comes from.** When a brief adds a reviewer or
   gate, say whether this process requires it, a human asked for it, or it is
   a suggestion from a plan, and cite the source. Do not restate a plan's staffing
   suggestion as a delivery requirement. In a review brief, also say which of the
-  author's reported gate results the reviewer may cite and which it must re-run.
+  author's reported gate results the reviewer may cite and which it must re-run, and
+  optionally state a soft wall-clock budget or repeat-count cap to prevent multi-hour
+  unbounded runs.
+- **State environment limits and scope-specific checks upfront.** Name active
+  container/broker heavy-job restrictions and required real-dependency suites (requiring
+  runner or reviewer execution and an early compile-and-run receipt for newly added
+  heavy-package test files after the first developer push, before review). For
+  visibility or filtering changes, require auditing both all producers and all consumer
+  filter modes. For small issues with runnable reproductions, a developer
+  `Step 0: verify against current main` can replace a separate investigator.
 
 You can draft the next agent's brief while waiting for the decision that gates it, so
 dispatch follows the decision directly.
@@ -444,6 +475,7 @@ stamps under Coordinator Boundary; workers perform the technical verification:
 - [ ] Every agent you created has reported, been accepted, or been explicitly stopped.
 - [ ] Code changes received independent code review; prose-only artifacts followed §2 without a mandatory agent reviewer loop.
 - [ ] For code changes, the review-cycle completion condition in §5 holds, including its rebase rule.
+- [ ] For every required review axis (code review and, when triggered, specialist security review), the latest independent verdict is `APPROVE` and a verified revision/rebase chain reaches the exact staged remote `HEAD` SHA (never an unpushed or rewritten local commit).
 - [ ] Required verification and human approvals are satisfied; remaining gaps and
       non-blocking dispositions are visible.
 - [ ] No subtree is still live.

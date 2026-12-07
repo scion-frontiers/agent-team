@@ -80,7 +80,13 @@ them one at a time and wait for a reply before continuing.
 Use `software-engineering-process` → The review cycle as the single completion rule.
 Full blind code review and material fixes remain required, with the canonical
 rebase exception; later low-priority findings do not automatically generate another
-fix-and-review cycle. Architecture planning does not use this implementation cycle.
+fix-and-review cycle. When code review and specialist security review run in parallel,
+batch their accepted findings into one developer fix round. In worker briefs, state
+active container/broker heavy-job restrictions, required real-dependency suites (with
+early compile-and-run receipts for newly added heavy-package test files after the first
+developer push, before review), and optional soft reviewer wall-clock budgets or
+repeat-count caps (`software-engineering-process` §7). Architecture planning does not
+use this implementation cycle.
 
 ### Blocked Signaling
 
