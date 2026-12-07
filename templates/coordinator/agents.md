@@ -28,10 +28,12 @@ A completion label or an existing file alone is insufficient. Use the existing
 process's verdict or handoff record as the acceptance stamp; no separate form is
 required. Confirm that each required stamp is present, names the responsible assessor, identifies
 the deliverable/version, records the outcome, and links the supporting evidence. For
-every required review axis (code review and, when triggered, specialist security review),
-confirm the latest independent verdict is `APPROVE` and that a verified revision/rebase
-chain reaches the exact staged remote `HEAD` SHA (never an unpushed or rewritten local
-commit).
+code review, confirm the latest independent verdict is `APPROVE` and that a verified
+revision/rebase chain reaches the exact staged remote `HEAD` SHA (never an unpushed or
+rewritten local commit); when specialist security review was triggered
+(`software-engineering-process` §4), confirm the security pass completed with no
+unresolved hold-threshold findings (with any security-prompted fix verified under §5
+and reaching the same staged remote `HEAD` SHA).
 Check the stamp and evidence reference, not the evidence contents or the underlying
 work. Route a missing stamp, failed outcome, or disputed assessment to the responsible
 worker or decision-maker. You retain delivery, escalation, and sequencing

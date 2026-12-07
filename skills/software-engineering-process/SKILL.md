@@ -475,7 +475,7 @@ stamps under Coordinator Boundary; workers perform the technical verification:
 - [ ] Every agent you created has reported, been accepted, or been explicitly stopped.
 - [ ] Code changes received independent code review; prose-only artifacts followed §2 without a mandatory agent reviewer loop.
 - [ ] For code changes, the review-cycle completion condition in §5 holds, including its rebase rule.
-- [ ] For every required review axis (code review and, when triggered, specialist security review), the latest independent verdict is `APPROVE` and a verified revision/rebase chain reaches the exact staged remote `HEAD` SHA (never an unpushed or rewritten local commit).
+- [ ] For code review, the latest independent verdict is `APPROVE` and a verified revision/rebase chain reaches the exact staged remote `HEAD` SHA (never an unpushed or rewritten local commit); when specialist security review was triggered (§4), confirm the security pass completed with no unresolved hold-threshold findings (with any security-prompted fix verified under §5 and reaching the same staged remote `HEAD` SHA).
 - [ ] Required verification and human approvals are satisfied; remaining gaps and
       non-blocking dispositions are visible.
 - [ ] No subtree is still live.
