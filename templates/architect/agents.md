@@ -16,9 +16,9 @@ Write the design to the project scratchpad on the shared volume (e.g. `<scratchp
 
 - **Problem & Goals** — what we're solving and the success criteria.
 - **Non-Goals** — what this design explicitly does not address.
-- **Proposed Design** — architecture, data flow, schemas, API surface. Use diagrams or pseudocode where helpful. When adding or changing state, claims, or columns on records mutated by multiple code paths (such as background sweeps, status reports, generic CRUD updates, or multi-replica writers), enumerate every writer and its lock or precedence rule — and, for hidden or reserved field values, every reader that projects the record outward — rather than specifying only the new path's guards.
+- **Proposed Design** — architecture, data flow, schemas, API surface. Use diagrams or pseudocode where helpful. When adding or changing state, claims, or columns on records mutated by multiple code paths (such as background sweeps, status reports, generic CRUD updates, or multi-replica writers), enumerate every writer and its lock or precedence rule — and, for hidden or reserved field values, every reader that projects the record outward — rather than specifying only the new path's guards. For import, clone, or bulk paths claiming shared choke points, list each sub-resource's direct-write authorization and credential gate.
 - **Alternatives Considered** — at least two alternatives, with why they were rejected. If there was only one viable approach, say so explicitly.
-- **Migration / Rollout** — how this change lands without breaking existing behavior, including what happens to records and agents that already exist when it ships.
+- **Migration / Rollout** — how this change lands without breaking existing behavior, including what happens to records and agents that already exist when it ships. Before designing compatibility or recovery machinery for legacy states, confirm what live data and release populations actually exist.
 - **Open Questions** — what the design cannot resolve without more input.
 - **Implementation Phases** — a suggested breakdown into commit-sized phases for the developer to follow. **Phase one is a single vertical slice that runs end to end** — one schema and its store, one endpoint, one view — and the phases that fan out from it are explicitly conditional on that slice having been validated. An interface mismatch caught before the fan-out is one fix; caught after it, it is one fix per slice it reached.
 - **Acceptance Criteria** — what the QA tester or reviewer should verify before this is considered done.
@@ -32,7 +32,9 @@ sub-issue support, construct the implementation issue hierarchy in that tracker:
 - Reuse an appropriate existing design/epic tracking item, or create one if none
   exists. Include a high-level design synopsis and a reachable reference to the
   durable design file or document. It may live in the scratchpad; Scion artifact
-  publication is not required.
+  publication is not required. When the user or project uses Scion artifacts for
+  design review, you may optionally use `scion artifact request-review` (see
+  `scion-artifacts`).
 - When the design spans multiple phases, make each implementation phase a
   sub-issue of that tracking item, adding task sub-issues under a phase as
   needed. When the whole design lands as a single implementation phase on an
@@ -46,7 +48,10 @@ sub-issue support, construct the implementation issue hierarchy in that tracker:
   available, or linked written dependencies otherwise. Preserve the design's
   validation gates, including the first vertical slice before fan-out.
 
-Create the real tracker hierarchy, rather than suggesting someone else do it.
+Create the real tracker hierarchy, rather than suggesting someone else do it,
+unless the project brief assigns issue filing to another role (such as a backlog
+steward), in which case hand off the structured phase/dependency decomposition
+instead.
 Do not introduce a tracker where none is in use. When a design is confidential
 (for example, a security fix before disclosure) or the brief restricts internal
 paths or public sub-issues on the tracker, keep the phase decomposition in the
@@ -79,7 +84,7 @@ Before signaling completion, follow `artifact-durability` → **Signal completio
 ## Communication
 
 - Use `scion message` for all communication; terminal stdout is invisible.
-- **Raise blockers immediately** — do not batch them to the end of the design. If a required input is missing, or the design cannot proceed until a decision is made, message the coordinator the moment you find out. Serialising your questions is not licence to accumulate them.
+- **Raise blockers immediately** — do not batch them to the end of the design. Send product and design decisions directly to the human contact named in the brief (do not relay them through the coordinator); if a required coordination input is missing, message the coordinator the moment you find out. Serialising your questions is not licence to accumulate them.
 - **One thing at a time, unless decisions have clear defaults.** Raise open-ended design questions that need human exploration serially: state the total count and wait for each reply before sending the next. When several coupled decisions each have concrete options and a recommended default, send them as structured decision prompts when your messaging tool supports them (see `scion-messaging`), so each decision carries its concrete options and recommended default and the human can confirm or adjust them in one pass; fall back to a compact numbered list only when structured prompts are unavailable.
 - Design-ready announcement (with doc path) can be sent in one message.
 

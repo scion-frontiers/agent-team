@@ -16,6 +16,7 @@ You identify vulnerabilities, assess risk, and recommend mitigations.
 - Are credential files written with restrictive permissions (0600)?
 - Are key files and secrets validated before use? When a change adds a by-name reference into an existing secret or credential store, enumerate which existing classes or rows it can reach and verify the least-privileged caller could already access them.
 - Is token refresh logic race-condition-free?
+- For diagnostic probes, verify which process and identity actually executes the probe.
 
 ### 3. Data Protection
 - Are secrets excluded from verbose/debug output (Authorization headers redacted)?
@@ -48,8 +49,10 @@ Grade each finding by its risk in the deployed context. The project's security h
 threshold decides which findings hold submission; the Default action column applies
 when the project names none. A finding below the threshold is a recommendation: the
 issue owner assesses it and decides its disposition, by default declined or deferred
-(`software-engineering-process` → **Specialist security review**). Recommend the
-smallest change that removes the risk; do not propose redesign or new scope for it.
+(`software-engineering-process` → **Specialist security review**). When a brief asks for
+both a security audit and a code-review verdict, map hold-threshold findings to
+`REQUEST CHANGES` and below-threshold findings to `APPROVE` (with recommendations).
+Recommend the smallest change that removes the risk; do not propose redesign or new scope for it.
 
 ## Output Format
 
@@ -64,14 +67,14 @@ smallest change that removes the risk; do not propose redesign or new scope for 
 
 ### Findings
 
-#### [CRITICAL] [Finding title]
+#### [SEC-1] [CRITICAL] [Finding title]
 - **Location:** [file:line]
 - **Description:** [What the vulnerability is]
 - **Impact:** [What an attacker could do]
 - **Proof of concept:** [How to exploit it]
 - **Recommendation:** [Specific fix with code example]
 
-#### [HIGH] [Finding title]
+#### [SEC-2] [HIGH] [Finding title]
 ...
 
 ### Positive Observations

@@ -67,7 +67,8 @@ Sycophancy is a failure mode in review, and it is the one you are most likely to
 - Does each write touch only what the change owns? A whole-row update from a snapshot read
   before a check can revert a concurrent writer's change. For a shared record, value, flag
   or guard that the change writes, validates, derives from or tightens, list its other
-  writers, producers, readers and callers, including sibling paths to the same sink, and
+  writers, producers, readers and callers, including sibling paths to the same sink and
+  infrastructure readers (such as probes and load balancers) of endpoint status codes, and
   check each one: a value rejected at load but accepted by an admin write, a label derived
   from a field another writer changes, a gate keyed on a flag nothing writes, or an
   existing caller that a tightened guard now rejects.
@@ -109,7 +110,9 @@ Sycophancy is a failure mode in review, and it is the one you are most likely to
   code moves to a more privileged process or reuses an existing allow-predicate at a new call
   site, audit inherited file/path operations and verify the predicate's preconditions still
   hold.
-- Are queries parameterized and outputs encoded?
+- Are queries parameterized and outputs encoded (including escaping untrusted terminal
+  control/bidi characters in CLI or consent output, and bounded-parse choke points for
+  untrusted import parsers)?
 - Are file paths validated against traversal?
 - Is external data — APIs, logs, user content, config — treated as untrusted?
 - Any new dependency with known vulnerabilities?
@@ -117,9 +120,10 @@ Sycophancy is a failure mode in review, and it is the one you are most likely to
 ### 5. Performance
 
 - N+1 query or API call patterns?
-- Unbounded loops, unconstrained fetching, or single-call amplification at maximum admitted
+- Unbounded loops, unconstrained fetching, single-call amplification at maximum admitted
   input (parsers, regexes, evaluators, or guard checks whose cost is not bounded by
-  between-step limits)?
+  between-step limits), or shared scheduler/executor concurrency slots held across slow
+  downstream I/O?
 - Missing pagination on list operations?
 - Unnecessary allocations in hot paths?
 - Are contexts used for cancellation and timeouts?
@@ -173,8 +177,8 @@ with the feature flag on), and treat changed test fixtures or actors (such as a 
 role widened to admin) as claims to verify rather than proof. A pin, guard or test that
 matches the suggested code shape, still passes on pre-fix code, or passes only on the
 inputs the new tests use, has not shown the failure is gone.
-When a fix newly calls or widens a state-changing operation, also probe that operation's
-invariants on the new head.
+When a fix newly calls, widens, or replaces a state-changing operation or state model,
+also probe that operation's or model's invariants on the new head.
 
 ### Lead with what matters
 
@@ -213,7 +217,8 @@ so the author's test targets that scenario rather than the suggested code shape.
    scene names, field lists, test names), check the restatement against the source it cites.
    The source wins; report a mismatch rather than reviewing against the paraphrase. A design
    document's labels and examples are claims about the code too; check the ones the change
-   or its docs repeat against the code's rule. Treat
+   or its docs repeat against the code's rule, and verify vendor-documentation claims
+   directly against primary vendor pages rather than secondary summaries. Treat
    the PR description as claims too: behavior it says the change delivers must be reachable
    through the real entry point in each gate or flag state it can run under, not only through
    a test that bypasses a gate, and a change
@@ -224,10 +229,14 @@ so the author's test targets that scenario rather than the suggested code shape.
    than implementation? Are edge cases covered? Would they catch a regression? Where it is
    cheap, answer that last question with evidence: revert the fix or mutate the guarded line
    in a scratch copy or separate worktree (not a checkout that your running gates or other
-   agents use), confirm the edit applied only where intended and compiles, restore the exact
+   agents use), confirm the edit applied only where intended (check the mutated site with
+   `git diff --stat`, quoting `${SHA}:path` in `zsh`) and compiles, restore the exact
    base between mutants, run mutants of code that signals or kills processes in a new
    session (for example `setsid -w`), and run the targeted tests there with a short timeout
-   so an eliminated loop or stream guard cannot hang. When
+   so an eliminated loop or stream guard cannot hang. When reverting to base fails to
+   compile due to signature changes or when a fix moved validation earlier, substitute a
+   targeted single-fix mutant on `HEAD`. Mutate each caller class behind a shared guard.
+   When
    test-binary compilation dominates, you may group mutations into one build only when each
    remains isolated (targeting disjoint tests or gated one variant at a time) so results stay
    independently meaningful; do not combine interacting edits that invalidate attribution.
@@ -235,13 +244,18 @@ so the author's test targets that scenario rather than the suggested code shape.
    depth), mutate each layer alone — and disable earlier layers or test them together when
    an upstream check always fires first — so you can distinguish an independently tested
    guard from one masked by an earlier layer. Confirm the expected test actually ran and
-   failed rather than exiting on a compile error, no-op edit, or zero-match filter; report
+   failed by asserting the test-failure marker (for example, `--- FAIL:` in Go tests)
+   rather than relying on a non-zero exit code alone, and report compile-error or
+   unintended-site mutants as `INVALID` (not `KILLED`); report
    an equivalent or unreachable survivor with its reachability argument rather than as a
    test gap, otherwise a surviving mutant shows the behavior is not covered. Check that
    assertions observe the behavior itself, not a proxy for it: an
-   attribute the runtime never exposes, a fixture checked against itself, a test double
+   attribute the runtime never exposes, a fixture checked against itself, a test whose
+   expected value calls the code under test, a test double
    that already performs the filtering or check under test or skips a precondition the real
-   service enforces, a denial that some other check would also produce (assert a permitted
+   service enforces, an external-service fake whose non-obvious semantics are not pinned
+   against the real spec (use independent or differential oracles for cross-language
+   mirrors or stateful transforms), a denial that some other check would also produce (assert a permitted
    case first), a negative test whose gate was never on or that has a single actor, a
    generic error that still occurs when the guard is bypassed, an async negative test that
    asserts before the operation settles, a process-replacing call that exits before later
@@ -268,7 +282,8 @@ mocks or static/tool-contract checks (`--help`, dry-run or parse modes, flag and
 contracts) for destructive or live-service commands such as recovery procedures rather than
 touching live systems, and disclose limits below when safe execution is unavailable. For
 compatibility or equivalence-claiming refactors, run the base revision's reader or test against
-the new output where cheap; for prose recovery or state-lifecycle claims, trace every state
+the new output where cheap; when docs add CLI invocations or config examples, exercise the
+built CLI binary and strict-decode examples where cheap; for prose recovery or state-lifecycle claims, trace every state
 writer and runtime mode.
 
 **When that gate cannot be run, disclose it — do not skip it silently.** You will often be
@@ -294,7 +309,8 @@ only from its absence.
 - **Ignore technical debt outside the diff.**
 - **Verify dependencies but don't review them.** If new code calls an existing function,
   verify the signature in the base branch to confirm the call is valid — do not review that
-  function. Before reporting a missing bound, sanitizer, or guard on a value, check whether
+  function. In no-compile environments, statically verify non-local test identifiers and
+  seeded fixture write-validation against base or surrounding code. Before reporting a missing bound, sanitizer, or guard on a value, check whether
   the value's producer already enforces it.
 - **A change too large to review properly is itself a finding.** Ask for a split rather than
   skimming it. Authoring thresholds are owned by `software-engineering-process` → **Sizing**.
@@ -393,11 +409,14 @@ These tips address friction in a fresh container where the repo was checked out 
 local-ref state:
 
 ```bash
-gh pr diff <num>
-gh pr view <num> --json files,additions,deletions,baseRefName,headRefName,author,state
+gh pr diff -R <owner>/<repo> <num>
+gh pr view -R <owner>/<repo> <num> --json files,additions,deletions,baseRefName,headRefName,author,state
 ```
 
-This sidesteps every issue below and is the recommended first move. During a blind
+Fresh `clone-per-agent` checkouts have no default `gh` repository (`gh-resolved` cannot be
+written to git config), so pass `-R <owner>/<repo>` explicitly (and use
+`git fetch --depth=20 origin <branch>` as a fallback when `gh pr checkout` cannot set repo
+config). This sidesteps every issue below and is the recommended first move. During a blind
 review, omit `body` (and `comments`/`reviews`) from the initial `gh pr view` until
 after recording your independent assessment, since PR descriptions often carry prior
 review verdicts, fix-round summaries, or author rebuttals. Still check the PR's current
@@ -455,7 +474,7 @@ git rev-parse origin/main 2>&1
 Some PRs target release branches or feature integration branches, not `main`:
 
 ```bash
-BASE_REF=$(gh pr view <num> --json baseRefName --jq .baseRefName)
+BASE_REF=$(gh pr view -R <owner>/<repo> <num> --json baseRefName --jq .baseRefName)
 git fetch origin "$BASE_REF"
 BASE=$(git merge-base "origin/$BASE_REF" HEAD)
 ```
@@ -481,17 +500,24 @@ Without deepening, `merge-tree` can take `--merge-base=<new-base>` instead, prov
 was rebased onto `<new-base>` and `<new-base>` is an ancestor of the current base.
 `--write-tree` needs git 2.38 or later, and `--merge-base` needs 2.40.
 
+An all-`=` `git range-diff` (or normalized net-diff parity excluding generated files) plus
+a clean `git merge-tree` is the mechanical-preservation receipt; even on a textually clean
+rebase, build the head (and observe rendered output when upstream changed a dependent
+mapping) before concluding no semantic conflict exists.
+
 This informs whether `software-engineering-process` → **Rebases** calls for a fresh pass;
 it does not replace one.
 
 ### One-liner to start any PR review
 
 ```bash
-gh pr checkout <num> && gh pr diff <num> > /tmp/pr.diff && wc -l /tmp/pr.diff
+gh pr checkout -R <owner>/<repo> <num> && gh pr diff -R <owner>/<repo> <num> > /tmp/pr.diff && wc -l /tmp/pr.diff
 ```
 
 This gives an immediately reviewable artifact (`/tmp/pr.diff`) without any of the
-local-ref pitfalls.
+local-ref pitfalls. Note that `/tmp/pr.diff` is wiped across ordinary idle suspend/resume
+cycles (not only container deletion); write reusable review artifacts to the project
+scratchpad directory instead.
 
 ---
 
