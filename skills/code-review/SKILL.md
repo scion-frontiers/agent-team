@@ -60,6 +60,10 @@ Sycophancy is a failure mode in review, and it is the one you are most likely to
 - Off-by-one errors, race conditions, state inconsistencies? When the change adds a lock or
   row lock, list the acquisition order on every path that also takes another lock, and give
   concurrency probes a per-iteration timeout so a deadlock is distinguishable from slowness.
+  On concurrency-sensitive or TOCTOU fixes — especially where a uniform rule leaves narrow
+  exceptions or spans two transactions — probe each exception with a fault-injecting hook
+  between transactions rather than treating the first atomic write as proof the second sees
+  the same state.
 - Does every non-terminal state the change can leave a record in (pending, retrying, in
   progress) have a bound, in time or attempts, that still holds when the converging action
   keeps failing? State the bound as the property the user sees, such as how long an item
@@ -67,7 +71,8 @@ Sycophancy is a failure mode in review, and it is the one you are most likely to
 - Does each write touch only what the change owns? A whole-row update from a snapshot read
   before a check can revert a concurrent writer's change. For a shared record, value, flag
   or guard that the change writes, validates, derives from or tightens, list its other
-  writers, producers, readers and callers, including sibling paths to the same sink and
+  writers, producers, readers and callers, including sibling paths to the same sink (such as
+  direct table-level bulk updates or deletes bypassing named single-row store methods) and
   infrastructure readers (such as probes and load balancers) of endpoint status codes, and
   check each one: a value rejected at load but accepted by an admin write, a label derived
   from a field another writer changes, a gate keyed on a flag nothing writes, or an
@@ -206,7 +211,9 @@ around.
 
 Every **Critical** and **Required** finding must include a specific fix recommendation.
 When you suggest a fix, at any severity, also state the scenario or inputs it must defeat,
-so the author's test targets that scenario rather than the suggested code shape.
+so the author's test targets that scenario rather than the suggested code shape. Include an
+exact reproduction command whenever a Critical or Required finding is demonstrated by a test
+or CLI invocation.
 
 ---
 
@@ -229,9 +236,11 @@ so the author's test targets that scenario rather than the suggested code shape.
    than implementation? Are edge cases covered? Would they catch a regression? Where it is
    cheap, answer that last question with evidence: revert the fix or mutate the guarded line
    in a scratch copy or separate worktree (not a checkout that your running gates or other
-   agents use), confirm the edit applied only where intended (check the mutated site with
-   `git diff --stat`, quoting `${SHA}:path` in `zsh`) and compiles, restore the exact
-   base between mutants, run mutants of code that signals or kills processes in a new
+   agents use), confirm the edit applied only where intended (anchor scripted replacements
+   with surrounding context and inspect `git diff` hunks, not only `git diff --stat`,
+   quoting `${SHA}:path` in `zsh`) and compiles, restore the exact head between mutants
+   (`git checkout HEAD -- .`, since `git checkout <base> -- <files>` stages reverted files
+   that plain `git checkout -- .` does not undo), run mutants of code that signals or kills processes in a new
    session (for example `setsid -w`), and run the targeted tests there with a short timeout
    so an eliminated loop or stream guard cannot hang. When reverting to base fails to
    compile due to signature changes or when a fix moved validation earlier, substitute a
@@ -241,9 +250,11 @@ so the author's test targets that scenario rather than the suggested code shape.
    remains isolated (targeting disjoint tests or gated one variant at a time) so results stay
    independently meaningful; do not combine interacting edits that invalidate attribution.
    When a change adds or relies on the same restriction at multiple layers (defence in
-   depth), mutate each layer alone — and disable earlier layers or test them together when
-   an upstream check always fires first — so you can distinguish an independently tested
-   guard from one masked by an earlier layer. Confirm the expected test actually ran and
+   depth), mutate each layer alone — disabling earlier layers or asserting a caller-specific
+   signal or input that the callee alone would not block — so neither an earlier nor a
+   downstream layer masks a broken guard. After refactoring a concurrency or race test,
+   re-run targeted mutation checks to confirm setup hoisting did not eliminate the race
+   window. Confirm the expected test actually ran and
    failed by asserting the test-failure marker (for example, `--- FAIL:` in Go tests)
    rather than relying on a non-zero exit code alone, and report compile-error or
    unintended-site mutants as `INVALID` (not `KILLED`); report
