@@ -46,6 +46,11 @@ task. Read your brief and your own role material instead.
 4. accepts or rejects what comes back,
 5. remains the issue owner until the issue is delivered.
 
+When directives cross between parallel coordinators or sub-owners, issue a single freeze
+message and let the single issue owner resolve it rather than ruling in parallel. When two
+lanes may overlap, name a single coordination voice upfront and measure overlap against
+actual branch diffs rather than design claims.
+
 For coordinators, acceptance and oversight follow
 [Coordinator Boundary](https://github.com/scion-frontiers/agent-team/blob/main/templates/coordinator/agents.md#coordinator-boundary) in the coordinator role instructions.
 This includes dedicated issue owners using that role. Technical assessment stays
@@ -322,7 +327,10 @@ as the blind assessment stays isolated from prior findings. When code review and
 specialist security review run in parallel, batch their accepted findings into one
 developer fix round rather than sequential fix rounds. A lower-priority fix that the owner
 chooses to include receives proportionate independent verification of the edit
-and its effects. It does not alone require another full pass. If the edit changes
+and its effects. It does not alone require another full pass. Strictly comment-only
+follow-up commits verified by a clean diff check confirming zero non-comment code lines
+changed do not require a fresh code-review pass (test-only or non-comment polish commits
+remain code changes and follow the proportionate independent verification rule above). If the edit changes
 a contract, behavior, scope, required procedure or risk materially, treat it as a
 material change and obtain a full blind pass, subject to the rebase rule below.
 Judge that by what the edit changes, not by its size, by whether it adds a new flag
@@ -341,12 +349,17 @@ When risk warrants re-review, obtain a fresh full blind assessment of the comple
 resulting change, then reconcile history. Do not turn it into fix-only review.
 Run relevant verification and required project checks when earlier evidence no
 longer applies, including after a textually clean rebase or merge onto a sibling
-change that touched shared symbols or contracts. An all-`=` `git range-diff` (or
-normalized net-diff parity excluding generated files) plus a clean `git merge-tree`
-against the current base is the concrete mechanical-preservation receipt; on a
+change that touched shared symbols or contracts. An all-`=` `git range-diff`, matching
+`git diff <old-base> <old-head> | git patch-id --stable` output (whole-range and non-test
+paths), or normalized net-diff parity excluding generated files — paired with a clean
+`git merge-tree` against the current base — is the concrete mechanical-preservation
+receipt. Patch-id equality proves the patch did not drift textually, **not** that
+composition with newly landed lower slices is safe: when stacked on slices that changed
+shared semantics, record an explicit developer composition check against what landed
+underneath and run a fresh blind pass if composition risk or drift appears. On a
 mechanical rebase, map prior verification by provenance (citing completed revisions)
-and re-run only affected checks plus a clean build of the new head rather than blindly
-re-running unrelated suites. On a patch-identical mechanical
+and re-run affected checks plus a clean build; **any failure in a re-run check voids
+carry-forward of prior verification for the affected surface.** On a patch-identical mechanical
 rebase of a prose-only diff, prior verification stands without re-running full code
 gates. When auto-merge is enabled on
 the PR, verify non-mechanical rebases on a side branch before updating the PR
@@ -413,7 +426,10 @@ briefs:
   branch names (shallow clones cannot resolve short SHAs or unfetched refs), verified
   file paths and stable test names rather than shifting shard or line
   numbers, and a contact handle or shared channel the recipient actually belongs to
-  rather than a private conversation ID it cannot read or reply in.
+  rather than a private conversation ID it cannot read or reply in. In follow-up
+  developer or reviewer briefs for fresh `clone-per-agent` workspaces (which start on a
+  new branch off `origin/main`), instruct the worker to check out the PR branch first and
+  confirm `git rev-parse HEAD` matches the briefed full SHA before editing or reviewing.
 - **Use `code-review`'s severity labels** in code-review briefs rather than a different set.
 - **Do not block direct human contact for question-holding roles.** Name the user or
   shared conversation in the brief so the agent holding a product or design question
@@ -425,14 +441,23 @@ briefs:
   suggestion as a delivery requirement. In a review brief, also say which of the
   author's reported gate results the reviewer may cite and which it must re-run, and
   optionally state a soft wall-clock budget or repeat-count cap to prevent multi-hour
-  unbounded runs.
+  unbounded runs. Warn reviewers upfront when a verification log is oversized so they
+  inspect it with targeted searches rather than reading it whole. When a repository uses
+  a partitioned verification matrix and paired blind reviewers (such as code and security)
+  run in parallel, the brief may partition confirmatory shards across reviewers to achieve
+  full matrix coverage without duplicating wall time — while keeping the author
+  responsible for full-matrix verification when adding call sites of guarded APIs and
+  notifying active workers promptly on mid-flight rebases.
 - **State environment limits and scope-specific checks upfront.** Name active
   container/broker heavy-job restrictions and required real-dependency suites (requiring
   runner or reviewer execution and an early compile-and-run receipt for newly added
   heavy-package test files after the first developer push, before review). For
   visibility or filtering changes, require auditing both all producers and all consumer
   filter modes. For small issues with runnable reproductions, a developer
-  `Step 0: verify against current main` can replace a separate investigator.
+  `Step 0: verify against current main` can replace a separate investigator. In architect
+  briefs, state explicitly if the issue owner (rather than the architect) will create
+  phase sub-issues so the architect's default tracker-hierarchy step does not create
+  duplicates.
 
 You can draft the next agent's brief while waiting for the decision that gates it, so
 dispatch follows the decision directly.

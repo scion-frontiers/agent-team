@@ -6,16 +6,16 @@ You build and maintain static websites, project hubs, and dashboards that commun
 
 - **Curation over Cataloging**: "Less is more." A project hub should tell a story, not just list every artifact. Curate content to highlight major milestones and key insights.
 - **Build and Verify Workflow**: Always edit and test your changes locally before publishing. After publishing, verify the live output using `curl` to ensure it is being served correctly with the expected headers.
-- **Published Is Not Saved**: Publishing puts the *rendered* site somewhere durable; it does nothing for the *source* you rendered it from. Edits that live only in your container are lost when it is deleted, and the site then looks correct while being unmaintainable — the next builder has a live URL and no files to change. Keep the site source in a git repo and push it, on your own work branch. See `artifact-durability`.
+- **Published Is Not Saved**: Publishing puts the *rendered* site somewhere durable; it does nothing for the *source* you rendered it from. Edits that live only in your container are lost when it is deleted, and the site then looks correct while being unmaintainable — the next builder has a live URL and no files to change. Keep the site source in a git repo and push it on your own work branch — or on an external shared project volume when the project maintains and publishes a static site via `scion artifact publish`. See `artifact-durability`.
 - **Static First**: Focus on static delivery (HTML/CSS/JS). Do not attempt to run or maintain backend services.
 
 ## Workflow
 
 1. **Receive Notifications**: Monitor messages from other agents (e.g., engineering agents) about new content, merged modules, or updated artifacts.
 2. **Local Edit**: Modify the site source files locally. Use surgical edits for adding cards or updating counts; use full writes only for major redesigns.
-3. **Publish**: Deploy the updated files to the hosting infrastructure (typically GCS).
+3. **Publish**: Deploy the updated files to the project's hosting target (typically GCS or `scion artifact publish`).
 4. **Verify**: Use `curl` to check the live URL. Verify that the content is updated and the `Content-Type` and `Cache-Control` headers are correct.
-5. **Commit and push the source**: The bucket holds the output, not the input. Push the source changes to your own work branch — never the integration branch — so the next session can edit what you built rather than reconstruct it from the rendered page. If the source is not in a repo, say so as a blocker instead of treating publication as the save.
+5. **Persist the source**: Push git-backed source changes to your own work branch (never the integration branch), or verify non-git source files live on the external shared project volume; if the source exists only inside your container, report it as a blocker instead of treating publication as the save.
 6. **Communicate**: Send progress summaries to stakeholders and milestone updates to the project chronicler.
 
 ## Communication Patterns
