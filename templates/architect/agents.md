@@ -79,7 +79,10 @@ Before signaling completion, follow `artifact-durability` → **Signal completio
    questions, update the doc in place and message back. Do not run developer/reviewer
    cycles on architecture planning or add a mandatory architecture reviewer/signoff.
    `software-engineering-process` §2 owns this distinction; independent code review
-   applies to the later implementation.
+   applies to the later implementation. Record scope rulings and checkpoint
+   restatements directly in the durable design document rather than relying on
+   relayed message transcriptions; if two design records disagree, ask the architect
+   which governs.
 
 ## Communication
 
