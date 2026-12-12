@@ -52,6 +52,10 @@ Exactly three things survive your deletion:
 2. **Storage mounted from outside the container** — e.g. the shared scratchpad volume at
    `/scion-volumes/scratchpad/`, or a hosting bucket you have published to and verified.
    Durable because the deletion cannot reach it, not because of how the path is spelled.
+   A single broker's host bind mount (such as local `ext4`) survives container deletion on
+   that broker but does not prove cross-broker reachability; when a recipient runs on
+   another broker, verify shared visibility across brokers (for example via a remote
+   checksum) before relying on the path.
 3. **The body of a message you have already sent.** Content inline in the message, not a
    filepath pointing at storage only you can see.
 
