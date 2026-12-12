@@ -256,15 +256,19 @@ or CLI invocation.
    re-run targeted mutation checks to confirm setup hoisting did not eliminate the race
    window. Confirm the expected test actually ran and
    failed by asserting the test-failure marker (for example, `--- FAIL:` in Go tests)
-   rather than relying on a non-zero exit code alone, and report compile-error or
-   unintended-site mutants as `INVALID` (not `KILLED`); report
+   rather than relying on a non-zero exit code alone, report compile-error or
+   unintended-site mutants as `INVALID` (not `KILLED`), and assert no ignored error
+   inside a side-effect mutant so a silent failure does not produce a false survivor;
+   report
    an equivalent or unreachable survivor with its reachability argument rather than as a
    test gap, otherwise a surviving mutant shows the behavior is not covered. Check that
    assertions observe the behavior itself, not a proxy for it: an
    attribute the runtime never exposes, a fixture checked against itself, a test whose
-   expected value calls the code under test, a test double
-   that already performs the filtering or check under test or skips a precondition the real
-   service enforces, an external-service fake whose non-obvious semantics are not pinned
+   expected value calls the code under test or references newly added unexported
+   production constants instead of behavioral spec literals, a test double
+   that already performs the filtering or check under test, skips a precondition the real
+   service enforces, or mirrors private production helpers during a package refactor
+   instead of exercising or being diffed side-by-side against the real counterpart, an external-service fake whose non-obvious semantics are not pinned
    against the real spec (use independent or differential oracles for cross-language
    mirrors or stateful transforms), a denial that some other check would also produce (assert a permitted
    case first), a negative test whose gate was never on or that has a single actor, a
