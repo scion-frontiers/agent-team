@@ -274,7 +274,8 @@ A whole-branch review may supplement, not replace, that scope.
 Start with a full blind independent review. Give the reviewer the exact base and
 head revisions, requirements, relevant project guidance and actual verification
 evidence (output the reviewer can read, such as an unedited shared-volume log or pasted
-result with the revision and exit status recorded in the same run), kept strictly to
+result with the revision and exit status recorded in the same run — never an unbacked
+chat claim), kept strictly to
 commands, pushed `HEAD` SHA, and raw outputs apart from any fix-round narrative or
 record of earlier findings so it can be handed to blind reviewers unredacted. Do not
 supply previous findings, verdicts, author rebuttals or the owner's disposition
@@ -315,7 +316,10 @@ New lower-priority findings from a later blind pass default to decline as not
 required for this delivery, or defer if there is a useful separate defect to track.
 They do not automatically generate fixes, more reviewers, or a new approval gate.
 On the first pass too, non-blocking recommendations do not have to be implemented.
-Human instructions and explicit acceptance requirements still govern.
+Human instructions and explicit acceptance requirements still govern. When a reviewer's
+or auditor's suggested fix conflicts with an agreed product ruling, state that ruling as
+a binding constraint in the fix brief and instruct the developer to stop and escalate if
+no compatible fix exists.
 
 After a material fix, run a fresh full blind review of the resulting complete
 change (do not narrow a material-fix round to a delta-only pass). Also independently
@@ -342,7 +346,8 @@ a full pass at any point.
 Rebasing onto main, changed commit IDs or a changed base do not by themselves
 require another review. Re-review when conflict or semantic resolution appears
 to introduce defect risk; a conflict-free rebase can also expose a risky semantic
-interaction. Use the existing owner's engineering judgment during the work; a coordinator owner
+interaction, and when resolving conflicts in additive lists or test files, verify
+neither side's entries or tests were silently dropped. Use the existing owner's engineering judgment during the work; a coordinator owner
 obtains that technical risk assessment from the responsible worker. This does not
 require a separate reviewer, checklist, approval or permission to decide this question.
 When risk warrants re-review, obtain a fresh full blind assessment of the complete
@@ -447,14 +452,24 @@ briefs:
   run in parallel, the brief may partition confirmatory shards across reviewers to achieve
   full matrix coverage without duplicating wall time — while keeping the author
   responsible for full-matrix verification when adding call sites of guarded APIs and
-  notifying active workers promptly on mid-flight rebases.
+  notifying active workers promptly on mid-flight rebases. Align brief verification
+  gates with the agreed design's scope conditions so isolated leaf changes do not
+  inherit redundant heavy suites. On long confirmatory matrices, with owner coordination
+  a developer may push the verified final head once targeted and mutation checks pass so
+  review overlaps full-matrix completion on that exact SHA, with merge held until the
+  full matrix clears. In non-blind PR-comment triage briefs (never in blind-review
+  briefs), link prior dispositions and state the re-review threshold so low-value
+  automated nits do not trigger unnecessary churn.
 - **State environment limits and scope-specific checks upfront.** Name active
-  container/broker heavy-job restrictions and required real-dependency suites (requiring
+  container/broker heavy-job restrictions (directing workers to the repository's
+  documented targeted or sharded gate commands rather than unsharded heavy-package
+  compiles) and required real-dependency suites (requiring
   runner or reviewer execution and an early compile-and-run receipt for newly added
   heavy-package test files after the first developer push, before review). For
   visibility or filtering changes, require auditing both all producers and all consumer
-  filter modes. For small issues with runnable reproductions, a developer
-  `Step 0: verify against current main` can replace a separate investigator. In architect
+  filter modes. For small issues or CI flakes with runnable reproductions, a developer
+  `Step 0: verify against current main` (checking recent CI logs/history and closing
+  with evidence if already fixed) can replace a separate investigator. In architect
   briefs, state explicitly if the issue owner (rather than the architect) will create
   phase sub-issues so the architect's default tracker-hierarchy step does not create
   duplicates.
