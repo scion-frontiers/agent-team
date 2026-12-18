@@ -301,10 +301,19 @@ the new output where cheap; when docs add CLI invocations or config examples, ex
 built CLI binary and strict-decode examples where cheap; for prose recovery or state-lifecycle claims, trace every state
 writer and runtime mode.
 
+**When reviewing a verification/evidence tool or grading log-based proof:** verify degraded
+or missing configuration fails closed rather than silently passing, check that aggregation or
+waiver logic cannot mutate or suppress failing outcomes, watch for coordinated omission in
+latency or load harnesses, and do not accept failure-only or time-windowed log checks as
+proof of clean execution without confirming the expected work actually ran.
+
 **When that gate cannot be run, disclose it — do not skip it silently.** You will often be
 reviewing in a fresh container against a sparse or partial checkout: dependencies not
 installed, the toolchain absent, or only part of the tree fetched. That is a fact about your
 environment, not a finding about the change, and **it is not grounds to withhold a verdict**.
+Separately, when execution is **withheld by policy** (for example, an untrusted external PR
+where running untrusted code is disallowed), label it explicitly as policy-withheld rather
+than a missing-toolchain or environment skip, and stay on static/read-only rungs.
 Work down this ladder and stop at the first rung that runs:
 
 - The full build, lint and test commands. This is still the default whenever it is available.
@@ -508,6 +517,7 @@ comparison.
 ```bash
 git fetch origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
 git range-diff <old-base>..<old-head> <new-base>..<new-head>
+git diff <base> <head> -- . ':!*_test.go' | git patch-id --stable  # compare old vs new non-test patch-id
 git merge-tree --write-tree "origin/$BASE_REF" <new-head>   # 0 clean; 1 conflicts; other: error
 ```
 
@@ -515,10 +525,13 @@ Without deepening, `merge-tree` can take `--merge-base=<new-base>` instead, prov
 was rebased onto `<new-base>` and `<new-base>` is an ancestor of the current base.
 `--write-tree` needs git 2.38 or later, and `--merge-base` needs 2.40.
 
-An all-`=` `git range-diff` (or normalized net-diff parity excluding generated files) plus
-a clean `git merge-tree` is the mechanical-preservation receipt; even on a textually clean
-rebase, build the head (and observe rendered output when upstream changed a dependent
-mapping) before concluding no semantic conflict exists.
+An all-`=` `git range-diff`, matching whole-range and non-test `git patch-id --stable`
+output, or normalized net-diff parity excluding generated files — plus a clean
+`git merge-tree` — is the mechanical-preservation receipt. Patch-id equality proves only
+that the patch did not drift textually, **not** that composition with newly landed upstream
+changes is safe: even on a textually clean rebase, build the head (and observe rendered
+output when upstream changed a dependent mapping) before concluding no semantic conflict
+exists.
 
 This informs whether `software-engineering-process` → **Rebases** calls for a fresh pass;
 it does not replace one.
