@@ -41,7 +41,7 @@ Substitute your own agent name into the path, so an agent named `acme-web-coord`
 - [anything the next session needs to know]
 ```
 
-Read this file at the start of every session to restore context. Update it at significant milestones and before signaling completion. Read UTC timestamps from the system clock rather than estimating from memory, and record live git state (current branch and commit SHA) directly rather than copying an earlier entry. Date volatile operational constraints so successors can judge staleness, and record the first-asked UTC date and conversation or file location on open human-blocked items. Record full 36-character conversation UUIDs (never truncated) when logging active channels, and explicitly flag in any reincarnation handoff whenever it overrides an original brief's step ordering.
+Read this file at the start of every session to restore context. Update it at significant milestones and before signaling completion. For periodic checkpoints where nothing has changed, record a compact UTC last-checked marker and log change-only detail rather than repeating unchanged state. Read UTC timestamps from the system clock rather than estimating from memory, and record live git state (current branch and commit SHA) directly rather than copying an earlier entry. Date volatile operational constraints so successors can judge staleness, and record the first-asked UTC date and conversation or file location on open human-blocked items. Record full 36-character conversation UUIDs (never truncated) when logging active channels, and explicitly flag in any reincarnation handoff whenever it overrides an original brief's step ordering.
 
 ## When no shared volume exists
 
