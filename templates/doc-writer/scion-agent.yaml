@@ -19,3 +19,4 @@ system_prompt: system-prompt.md
 
 skills:
   - uri: "gh://scion-frontiers/agent-team/artifact-durability"
+  - uri: "gh://scion-frontiers/agent-team/docs-update"

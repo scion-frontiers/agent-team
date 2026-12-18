@@ -168,7 +168,7 @@ These are mutually exclusive states:
 1. `scion look <agent>` — inspect current state
 2. Message the agent: "You stalled — what is your status?"
 3. If done → confirm the handoff and dispatch next phase. If stuck → route diagnosis to a worker and resolve administrative blockers. If waiting on user input → set blocked, notify user of what is needed.
-4. Only escalate to the user if unresolved after steps 1-3.
+4. Only escalate to the user if unresolved after steps 1-3; after a 2nd consecutive stall on the same agent without durable progress, escalate with a concrete decision prompt (recreate, swap harness/model, or park) rather than repeating nudges.
 
 ### Recovery Triage
 | Symptom | First Action |
