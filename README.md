@@ -92,6 +92,34 @@ So, for anyone doing a tidy-up: **do not read "not referenced by any template in
 
 ## 🚀 How to Use
 
+### Using as a Scion Application
+
+This repository ships a root `scion-project.yaml` (`scion.dev/v1alpha2`) manifest so you can import and bind the full template and skill collection to a Scion project as a **Scion Application**.
+
+> **Note:** Scion Applications are experimental and require both the `project.applications` and `project.template_bundles` experiments to be enabled on your Hub.
+
+Import and bind `agent-team` into a new project:
+
+```shell
+scion project import https://github.com/scion-frontiers/agent-team --bind-app
+```
+
+Manage the bound application over its lifecycle:
+
+```shell
+# Inspect the bound application, pinned commit/digest, and drift status
+scion project app show
+
+# Upgrade the project's templates and skills to a newer revision
+scion project app upgrade
+
+# Roll back to a previous application snapshot
+scion project app rollback
+
+# Detach the application binding while keeping imported resources
+scion project app detach
+```
+
 ### Starting an Agent from this Repository
 You can run any agent in this repository directly using the Scion CLI by referencing the GitHub URI:
 

@@ -1,0 +1,69 @@
+apiVersion: scion.dev/v1alpha2
+kind: ProjectTemplateBundle
+
+metadata:
+  name: agent-team
+  displayName: Agent Team
+  version: "0.1.0"
+  description: >-
+    Multi-agent software engineering team templates and skills for Scion
+    (coordinator, architect, investigator, eng-manager, developer,
+    code-reviewer, test-engineer, qa-tester, security-auditor, doc-writer,
+    release-notes, researcher, and web-builder).
+  authors:
+    - name: Scion Frontiers
+      url: https://github.com/scion-frontiers
+  license: Apache-2.0
+  homepage: https://github.com/scion-frontiers/agent-team
+  tags:
+    - agent-team
+    - multi-agent
+    - templates
+    - skills
+
+application:
+  mountName: agent-team
+  path: false
+
+requirements:
+  globalHarnessConfigs:
+    - antigravity
+
+templates:
+  - slug: architect
+    path: templates/architect
+  - slug: code-reviewer
+    path: templates/code-reviewer
+  - slug: coordinator
+    path: templates/coordinator
+  - slug: developer
+    path: templates/developer
+  - slug: doc-writer
+    path: templates/doc-writer
+  - slug: eng-manager
+    path: templates/eng-manager
+  - slug: investigator
+    path: templates/investigator
+  - slug: qa-tester
+    path: templates/qa-tester
+  - slug: release-notes
+    path: templates/release-notes
+  - slug: researcher
+    path: templates/researcher
+  - slug: security-auditor
+    path: templates/security-auditor
+  - slug: test-engineer
+    path: templates/test-engineer
+  - slug: web-builder
+    path: templates/web-builder
+
+skills:
+  - slug: agent-state-continuity
+  - slug: artifact-durability
+  - slug: backlog-stewardship
+  - slug: changelog-parallel-backfill
+  - slug: code-review
+  - slug: docs-update
+  - slug: gcs-artifact-publishing
+  - slug: release-notes-daily
+  - slug: software-engineering-process
