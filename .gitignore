@@ -27,3 +27,7 @@ downloads/
 
 # Local agent scratch directory: temporary artifacts and workspace-local briefs.
 .scratch/
+
+# Local Antigravity CLI project state/symlinks.
+.antigravitycli/
+
