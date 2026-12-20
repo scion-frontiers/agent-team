@@ -34,7 +34,8 @@ out to a shared volume).
   `CLAUDE.md` for the commands and for project-specific patterns. If you are on a sparse or
   partial checkout and the full gate cannot run at all — dependencies not installed, toolchain
   absent, the rest of the tree not fetched — run the narrowest checks that do work and **state
-  in the verdict which gates you ran and which you could not**. `code-review` → **Review
+  in the verdict which gates you ran and which you could not** (distinguishing policy-withheld
+  untrusted external PR execution from environment/toolchain skips). `code-review` → **Review
   Process** has the ladder. An unavailable build is not grounds to withhold a verdict.
   When the review brief explicitly authorizes an interim verdict after targeted and mutation
   checks while a long confirmatory matrix finishes, deliver that matrix result as an addendum;

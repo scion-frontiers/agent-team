@@ -224,8 +224,10 @@ or CLI invocation.
    scene names, field lists, test names), check the restatement against the source it cites.
    The source wins; report a mismatch rather than reviewing against the paraphrase. A design
    document's labels and examples are claims about the code too; check the ones the change
-   or its docs repeat against the code's rule, and verify vendor-documentation claims
-   directly against primary vendor pages rather than secondary summaries. Treat
+   or its docs repeat against the code's rule (mapping config or behavior claims in
+   documentation PRs to their owning source package or loader type), walk any per-phase
+   security or requirement table in the spec row by row, and verify vendor-documentation
+   claims directly against primary vendor pages rather than secondary summaries. Treat
    the PR description as claims too: behavior it says the change delivers must be reachable
    through the real entry point in each gate or flag state it can run under, not only through
    a test that bypasses a gate, and a change
@@ -254,7 +256,7 @@ or CLI invocation.
    signal or input that the callee alone would not block — so neither an earlier nor a
    downstream layer masks a broken guard. After refactoring a concurrency or race test,
    re-run targeted mutation checks to confirm setup hoisting did not eliminate the race
-   window. Confirm the expected test actually ran and
+   window. Confirm the specific expected killer test(s) actually ran and
    failed by asserting the test-failure marker (for example, `--- FAIL:` in Go tests)
    rather than relying on a non-zero exit code alone, report compile-error or
    unintended-site mutants as `INVALID` (not `KILLED`), and assert no ignored error
@@ -281,7 +283,10 @@ or CLI invocation.
 5. **Verify the verification.** What tests were run? Did the build pass? Was it manually
    checked? Is there a before/after for behavioral changes? When a catalog, matrix
    exclusion, or comment claims a behavior is pinned by a named test, open that test and
-   confirm it actually exercises the claimed behavior and caller class.
+   confirm it actually exercises the claimed behavior and caller class. On cross-package
+   or field-removal refactors, do not accept filtered subset runs (such as `-run` or
+   `RUN=`) in place of a green full-suite receipt; for global or shared-contract changes,
+   verify dependent-suite sweeps ran.
 
 Run the project's build, lint, and test commands (see `CLAUDE.md`) to confirm the change is
 clean. Consult `CLAUDE.md` for project-specific patterns that must be followed. When a review
@@ -301,10 +306,19 @@ the new output where cheap; when docs add CLI invocations or config examples, ex
 built CLI binary and strict-decode examples where cheap; for prose recovery or state-lifecycle claims, trace every state
 writer and runtime mode.
 
+**When reviewing a verification/evidence tool or grading log-based proof:** verify degraded
+or missing configuration fails closed rather than silently passing, check that aggregation or
+waiver logic cannot mutate or suppress failing outcomes, watch for coordinated omission in
+latency or load harnesses, and do not accept failure-only or time-windowed log checks as
+proof of clean execution without confirming the expected work actually ran.
+
 **When that gate cannot be run, disclose it — do not skip it silently.** You will often be
 reviewing in a fresh container against a sparse or partial checkout: dependencies not
 installed, the toolchain absent, or only part of the tree fetched. That is a fact about your
 environment, not a finding about the change, and **it is not grounds to withhold a verdict**.
+Separately, when execution is **withheld by policy** (for example, an untrusted external PR
+where running untrusted code is disallowed), label it explicitly as policy-withheld rather
+than a missing-toolchain or environment skip, and stay on static/read-only rungs.
 Work down this ladder and stop at the first rung that runs:
 
 - The full build, lint and test commands. This is still the default whenever it is available.
@@ -494,6 +508,10 @@ git fetch origin "$BASE_REF"
 BASE=$(git merge-base "origin/$BASE_REF" HEAD)
 ```
 
+On moving upstream branches, verify a briefed base SHA against
+`git merge-base <base-ref> HEAD` rather than `git rev-parse <base-ref>`, since the remote
+base ref advances independently of the PR's divergence point.
+
 ### Rebase-only deltas
 
 When a change you already reviewed was only rebased, compare the two versions before
@@ -508,6 +526,7 @@ comparison.
 ```bash
 git fetch origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
 git range-diff <old-base>..<old-head> <new-base>..<new-head>
+git diff <base> <head> -- . ':!*_test.go' | git patch-id --stable  # compare old vs new non-test patch-id
 git merge-tree --write-tree "origin/$BASE_REF" <new-head>   # 0 clean; 1 conflicts; other: error
 ```
 
@@ -515,10 +534,13 @@ Without deepening, `merge-tree` can take `--merge-base=<new-base>` instead, prov
 was rebased onto `<new-base>` and `<new-base>` is an ancestor of the current base.
 `--write-tree` needs git 2.38 or later, and `--merge-base` needs 2.40.
 
-An all-`=` `git range-diff` (or normalized net-diff parity excluding generated files) plus
-a clean `git merge-tree` is the mechanical-preservation receipt; even on a textually clean
-rebase, build the head (and observe rendered output when upstream changed a dependent
-mapping) before concluding no semantic conflict exists.
+An all-`=` `git range-diff`, matching whole-range and non-test `git patch-id --stable`
+output, or normalized net-diff parity excluding generated files — plus a clean
+`git merge-tree` — is the mechanical-preservation receipt. Patch-id equality proves only
+that the patch did not drift textually, **not** that composition with newly landed upstream
+changes is safe: even on a textually clean rebase, build the head (and observe rendered
+output when upstream changed a dependent mapping) before concluding no semantic conflict
+exists.
 
 This informs whether `software-engineering-process` → **Rebases** calls for a fresh pass;
 it does not replace one.
