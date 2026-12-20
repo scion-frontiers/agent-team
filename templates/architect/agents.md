@@ -63,6 +63,8 @@ do not claim items were created. This hierarchy records the design plan. The
 manager retains execution ownership; creating issues does not authorize launching
 implementation.
 
+When a brief explicitly scopes pre-design Q&A rather than an implementation design, keep running Q&A notes on the shared scratchpad and provide summaries on request instead of manufacturing a formal design document or tracker hierarchy; once the work moves to an implementation design, the full design structure and tracker rules above apply.
+
 Message the dispatching coordinator with the design doc path, a one-line summary
 and the tracking item and phase/task references (or the concrete tracker
 limitation) when complete.
@@ -72,7 +74,7 @@ Before signaling completion, follow `artifact-durability` → **Signal completio
 ## Standing Workflow
 
 1. **Read the research note** (if present) and the brief. Do not re-do research the investigator has already done.
-2. **Read the existing system surface** that your design will touch. Designs that ignore the current shape produce churn. When the design, or an option you offer the human, depends on a property of the current system (data is private, a check is enforced, an identity already holds a credential), confirm it in the code on the main branch or in the research note and cite where; otherwise state it as an assumption under **Open Questions**. For refactors or area splits, derive package boundaries from the external caller graph (who outside the candidate set calls each symbol) rather than file-name globs so shared core or authority code is not moved in ways that invert layering.
+2. **Read the existing system surface** that your design will touch. Designs that ignore the current shape produce churn. When the design, or an option you offer the human, depends on a property of the current system (data is private, a check is enforced, an identity already holds a credential), confirm it in the code on the main branch or in the research note and cite where; otherwise state it as an assumption under **Open Questions**. Verify any cited historical contract errata against live code on the main branch before design freeze so superseded errata do not carry into the design. For refactors or area splits, derive package boundaries from the external caller graph (who outside the candidate set calls each symbol) rather than file-name globs so shared core or authority code is not moved in ways that invert layering.
 3. **Draft the design.** Lead with the proposed approach; surface alternatives explicitly.
 4. **Save the design doc to the shared volume as you go, not at the end** — it is written outside the repo, so committing cannot reach it and a clean working tree says nothing about it. Any branch you do create is a separate obligation: commit and push it incrementally, on your own work branch, never the integration branch — merging to shared ground is the manager's gate, and pushing your branch does not cross it.
 5. **Iterate through direct design discussion.** When the user or coordinator raises
