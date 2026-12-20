@@ -278,7 +278,10 @@ or CLI invocation.
    asserts before the operation settles, a process-replacing call that exits before later
    assertions run, or a repro mock or synthetic input standing in for a producer that no
    code path actually emits.
-3. **Review the implementation** against the five axes, file by file.
+3. **Review the implementation** against the five axes, file by file. For an allow-list or
+   security-control change, build your own inventory of every path that stores or uses the
+   guarded value (grepping producers and consumers) before reading the author's diff, then
+   compare against the diff so untouched secondary paths are not missed.
 4. **Categorize every finding** using the severity table above.
 5. **Verify the verification.** What tests were run? Did the build pass? Was it manually
    checked? Is there a before/after for behavioral changes? When a catalog, matrix
