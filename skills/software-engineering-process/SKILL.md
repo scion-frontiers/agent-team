@@ -281,8 +281,8 @@ record of earlier findings so it can be handed to blind reviewers unredacted. Do
 supply previous findings, verdicts, author rebuttals or the owner's disposition
 history before the reviewer records its assessment, do not link forbidden prior review
 or disposition paths inside a blind-review brief (omit them or explicitly carve out
-allowed post-verdict paths, bounding any partial-file carve-out to exact line ranges such
-as `sed -n '<start>,<end>p' <path>`), and do not leave earlier review
+allowed post-verdict paths, bounding any partial-file carve-out to explicit line ranges),
+and do not leave earlier review
 records where the reviewer reads or writes its own, including review-item labels in
 code comments or commit messages. Freeze PR branches during active blind reviews, or
 notify the reviewer immediately on push. Blind does
@@ -427,21 +427,16 @@ briefs:
 - **Point at sources instead of restating them.** Cite sources such as the spec section,
   mock scene ID and test names taken from the change. A paraphrase drifts from its source,
   and the recipient has to check it against that source anyway (`code-review` → Review
-  Process). For documentation PRs making config or behavior claims, map each claim to its
-  owning source package or loader type; when a spec has a per-phase security or requirement
-  table, instruct the reviewer to walk it row by row.
+  Process).
 - **Use identifiers and contacts the recipient can resolve.** Give full commit SHAs
   read from remote or tool output (never copied from prose or memory) together with
   branch names (shallow clones cannot resolve short SHAs or unfetched refs), verified
-  file paths and stable test names (including the exact expected killer test(s) when a
-  non-blind or fix-verification brief prescribes a revert/mutant check) rather than shifting
-  shard or line numbers, and a contact handle or shared channel the recipient actually
-  belongs to rather than a private conversation ID it cannot read or reply in. In follow-up
+  file paths and stable test names rather than shifting shard or line
+  numbers, and a contact handle or shared channel the recipient actually belongs to
+  rather than a private conversation ID it cannot read or reply in. In follow-up
   developer or reviewer briefs for fresh `clone-per-agent` workspaces (which start on a
   new branch off `origin/main`), instruct the worker to check out the PR branch first and
-  confirm `git rev-parse HEAD` matches the briefed full SHA before editing or reviewing; on
-  moving upstream branches, assert `git merge-base <base-ref> HEAD` matches the briefed base
-  SHA rather than comparing `git rev-parse <base-ref>` directly.
+  confirm `git rev-parse HEAD` matches the briefed full SHA before editing or reviewing.
 - **Use `code-review`'s severity labels** in code-review briefs rather than a different set.
 - **Do not block direct human contact for question-holding roles.** Name the user or
   shared conversation in the brief so the agent holding a product or design question
@@ -467,9 +462,7 @@ briefs:
   inherit redundant heavy suites. On long confirmatory matrices, with owner coordination
   a developer may push the verified final head once targeted and mutation checks pass so
   review overlaps full-matrix completion on that exact SHA, with merge held until the
-  full matrix clears. On cross-package or field-removal refactors, filtered subset runs
-  (such as `-run` or `RUN=`) never replace a green full-suite receipt. In non-blind
-  PR-comment triage briefs (never in blind-review
+  full matrix clears. In non-blind PR-comment triage briefs (never in blind-review
   briefs), link prior dispositions and state the re-review threshold so low-value
   automated nits do not trigger unnecessary churn.
 - **State environment limits and scope-specific checks upfront.** Name active
@@ -479,11 +472,9 @@ briefs:
   runner or reviewer execution and an early compile-and-run receipt for newly added
   heavy-package test files after the first developer push, before review). For
   visibility or filtering changes, require auditing both all producers and all consumer
-  filter modes; for allow-list or confinement migrations require a pre-diff path inventory,
-  and for global/shared-contract changes require dependent-suite sweeps. When parallel
-  sibling branches are in flight, both sibling briefs and developer handoffs must note
-  cross-sibling merge-order dependencies and shared-file overlap. For small issues or CI
-  flakes with runnable reproductions, a developer
+  filter modes. When parallel sibling branches are in flight, both sibling briefs and
+  developer handoffs must note cross-sibling merge-order dependencies and shared-file
+  overlap. For small issues or CI flakes with runnable reproductions, a developer
   `Step 0: verify against current main` (checking recent CI logs/history and closing
   with evidence if already fixed) can replace a separate investigator. In architect
   briefs, state explicitly if the issue owner (rather than the architect) will create

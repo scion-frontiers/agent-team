@@ -224,8 +224,10 @@ or CLI invocation.
    scene names, field lists, test names), check the restatement against the source it cites.
    The source wins; report a mismatch rather than reviewing against the paraphrase. A design
    document's labels and examples are claims about the code too; check the ones the change
-   or its docs repeat against the code's rule, and verify vendor-documentation claims
-   directly against primary vendor pages rather than secondary summaries. Treat
+   or its docs repeat against the code's rule (mapping config or behavior claims in
+   documentation PRs to their owning source package or loader type), walk any per-phase
+   security or requirement table in the spec row by row, and verify vendor-documentation
+   claims directly against primary vendor pages rather than secondary summaries. Treat
    the PR description as claims too: behavior it says the change delivers must be reachable
    through the real entry point in each gate or flag state it can run under, not only through
    a test that bypasses a gate, and a change
@@ -254,7 +256,7 @@ or CLI invocation.
    signal or input that the callee alone would not block — so neither an earlier nor a
    downstream layer masks a broken guard. After refactoring a concurrency or race test,
    re-run targeted mutation checks to confirm setup hoisting did not eliminate the race
-   window. Confirm the expected test actually ran and
+   window. Confirm the specific expected killer test(s) actually ran and
    failed by asserting the test-failure marker (for example, `--- FAIL:` in Go tests)
    rather than relying on a non-zero exit code alone, report compile-error or
    unintended-site mutants as `INVALID` (not `KILLED`), and assert no ignored error
@@ -281,7 +283,10 @@ or CLI invocation.
 5. **Verify the verification.** What tests were run? Did the build pass? Was it manually
    checked? Is there a before/after for behavioral changes? When a catalog, matrix
    exclusion, or comment claims a behavior is pinned by a named test, open that test and
-   confirm it actually exercises the claimed behavior and caller class.
+   confirm it actually exercises the claimed behavior and caller class. On cross-package
+   or field-removal refactors, do not accept filtered subset runs (such as `-run` or
+   `RUN=`) in place of a green full-suite receipt; for global or shared-contract changes,
+   verify dependent-suite sweeps ran.
 
 Run the project's build, lint, and test commands (see `CLAUDE.md`) to confirm the change is
 clean. Consult `CLAUDE.md` for project-specific patterns that must be followed. When a review
@@ -502,6 +507,10 @@ BASE_REF=$(gh pr view -R <owner>/<repo> <num> --json baseRefName --jq .baseRefNa
 git fetch origin "$BASE_REF"
 BASE=$(git merge-base "origin/$BASE_REF" HEAD)
 ```
+
+On moving upstream branches, verify a briefed base SHA against
+`git merge-base <base-ref> HEAD` rather than `git rev-parse <base-ref>`, since the remote
+base ref advances independently of the PR's divergence point.
 
 ### Rebase-only deltas
 
